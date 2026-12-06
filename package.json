@@ -1,0 +1,13 @@
+{
+  "name": "portfolio",
+  "version": "0.0.0",
+  "private": true,
+  "description": "作品と、その仕様・設計を紹介する静的ポータル",
+  "type": "module",
+  "devDependencies": {
+    "@azure/static-web-apps-cli": "2.0.10"
+  },
+  "scripts": {
+    "preview": "swa start site --port 4280"
+  }
+}

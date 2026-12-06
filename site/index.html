@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="実際に試せるアプリケーションと、そのAPI・設計を紹介するポートフォリオ。">
+  <title>Portfolio — 作品と、その仕組み</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">本文へ進む</a>
+  <header class="site-header wrap">
+    <a class="brand" href="./" aria-label="Portfolio ホーム"><span class="brand-mark" aria-hidden="true"></span>Portfolio</a>
+    <nav aria-label="ページ内ナビゲーション"><a href="#kizamu">作品を試す</a><a href="#reference">仕様と設計</a></nav>
+  </header>
+  <main id="main">
+    <section class="hero wrap" aria-labelledby="hero-title">
+      <p class="eyebrow">APPLICATIONS &amp; DEVELOPER TOOLS</p>
+      <h1 id="hero-title">作品を動かす。<br><span>その仕組みを読む。</span></h1>
+      <p class="hero-description">ブラウザーで試せるアプリケーションと、実装を支えるAPIやクラスのリファレンスを紹介します。</p>
+      <a class="primary-link" href="#kizamu">公開中のアプリを見る</a>
+    </section>
+    <section class="project wrap" id="kizamu" aria-labelledby="kizamu-title">
+      <div class="project-intro">
+        <p class="eyebrow">TIME TRACKING</p>
+        <h2 id="kizamu-title">Kizamu<span class="project-accent">.</span></h2>
+        <p class="project-summary">作業を始めて、終える。<br>その間の時間を記録する。</p>
+        <p>Googleアカウントでログインし、作業時間を記録できるWebアプリです。フロントエンドとバックエンドを異なる技術で実装し、共通のHTTP APIで接続しています。</p>
+        <ul class="features"><li>時間の記録を開始・終了</li><li>自分の記録を一覧で確認</li><li>4つの技術の組み合わせを実際に試す</li></ul>
+      </div>
+      <div class="combinations" aria-labelledby="combinations-title">
+        <h3 id="combinations-title">組み合わせを選んで試す</h3>
+        <p>各リンクから公開中のアプリを開けます。</p>
+        <div class="table-scroll"><table>
+          <caption class="visually-hidden">フロントエンドとバックエンドの全4組み合わせ</caption>
+          <thead><tr><th scope="col">フロントエンド</th><th scope="col">ASP.NET Core</th><th scope="col">Node.js</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">React</th><td><a href="https://kizamu-react-aspnet.jollybush-ccde0076.japaneast.azurecontainerapps.io/" aria-label="ReactとASP.NET CoreのKizamuを開く">アプリを開く</a></td><td><a href="https://kizamu-react-node.jollybush-ccde0076.japaneast.azurecontainerapps.io/" aria-label="ReactとNode.jsのKizamuを開く">アプリを開く</a></td></tr>
+            <tr><th scope="row">Blazor<br><span class="subtle">WebAssembly</span></th><td><a href="https://kizamu-demo-web.jollybush-ccde0076.japaneast.azurecontainerapps.io/" aria-label="BlazorとASP.NET CoreのKizamuを開く">アプリを開く</a></td><td><a href="https://kizamu-blazor-node.jollybush-ccde0076.japaneast.azurecontainerapps.io/" aria-label="BlazorとNode.jsのKizamuを開く">アプリを開く</a></td></tr>
+          </tbody>
+        </table></div>
+        <div class="demo-note"><strong>デモのご利用について</strong><p>初回の表示には時間がかかる場合があります。記録はメモリに保存され、APIの再起動や停止で消えるため、保存が必要な作業には使用しないでください。</p></div>
+      </div>
+    </section>
+    <section class="reference wrap" id="reference" aria-labelledby="reference-title">
+      <p class="eyebrow">DOCUMENTATION</p>
+      <h2 id="reference-title">仕様と設計</h2>
+      <p>HTTP APIと、C#・TypeScriptのクラスや型をたどるリファレンスを公開する予定です。</p>
+      <p class="subtle">仕様書は公開準備中です。</p>
+    </section>
+  </main>
+  <footer class="site-footer wrap"><span>Portfolio</span><span>Applications, APIs, and the ideas behind them.</span></footer>
+</body>
+</html>
