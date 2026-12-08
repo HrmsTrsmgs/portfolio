@@ -45,8 +45,9 @@ if ($loginServer -cnotmatch $hostPattern -or $digest -cnotmatch $digestPattern) 
 }
 
 if (-not [string]::IsNullOrWhiteSpace($DocumentationSiteId)) {
+    . (Join-Path $PSScriptRoot 'KizamuReleaseState.ps1')
     $publishedDigestValues = @(Invoke-CheckedCommand -Command 'az' -Arguments @(
-        'resource', 'show', '--ids', $DocumentationSiteId, '--query', 'tags.kizamuReleaseDigest', '-o', 'tsv', '--only-show-errors'
+        'resource', 'show', '--ids', $DocumentationSiteId, '--query', "tags.$publishedKizamuReleaseDigestTag", '-o', 'tsv', '--only-show-errors'
     ))
     if ($publishedDigestValues.Count -gt 1) {
         throw '仕様書サイトから単一の公開リリースダイジェストを取得できませんでした。'
