@@ -2,7 +2,7 @@
 
 ブラウザーで試せる作品と、その仕様・設計を紹介する静的なポータルサイトです。
 
-現在はKizamuの4つの公開構成への入口を用意しています。仕様書へのリンクとAzureへの自動配置は準備中です。
+Kizamuの4つの公開構成と、HTTP API・C#・TypeScriptの仕様書を案内します。 SpreadsheetAsData、DocumentAsData、KotowariのAPI仕様書も参照できます。
 
 ## 手元で見る
 
@@ -23,4 +23,6 @@ npm run preview
 - `site/`: 公開するHTML・CSS。
 - 各作品の仕様書: 各作品のリポジトリで生成し、このサイトから案内する方針です。
 
-ホスト先はAzure Static Web AppsのFreeプランを予定しています。
+ポータルとKizamuの仕様書は、それぞれ別のAzure Static Web Apps（Freeプラン）に配置します。Azureへの自動配置は準備中です。
+
+公開する手順は [ポートフォリオ本体の Azure 公開](docs/portfolio-release.md) と [Kizamu の Azure リリース](docs/kizamu-release.md) を参照してください。

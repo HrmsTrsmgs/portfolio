@@ -7,7 +7,7 @@
 既存の公開ポータルを引き継ぐ場合は、公開中の Kizamu 仕様書リンクを含む `site/index.html` が `main` に入っていることを初回実行前に確認します。
 
 1. `portfolio` の GitHub リポジトリで **Settings → Environments** を開き、`azure-portfolio` 環境を用意します。デプロイ可能なブランチは `main` にします。
-2. Azure で `portfolio` の `azure-portfolio` 環境を信頼する OIDC のフェデレーションを設定します。実行時の ID はポートフォリオ用 Static Web App の参照と配置トークンの取得が必要です。[Azure Login での OIDC 認証](https://learn.microsoft.com/azure/developer/github/connect-from-azure-openid-connect)
+2. Azure で `portfolio` の `azure-portfolio` 環境を信頼する OIDC のフェデレーションを設定します。実行時の ID はポートフォリオ用 Static Web App の参照と配置トークンの取得が必要です。新設リポジトリの OIDC subject には所有者とリポジトリの不変 ID を含めます。[Azure Login での OIDC 認証](https://learn.microsoft.com/azure/developer/github/connect-from-azure-openid-connect) ・ [不変 ID を使う OIDC subject](https://learn.microsoft.com/entra/workload-id/workload-identities-github-immutable-subjects)
 3. GitHub の `azure-portfolio` 環境に次の変数を登録します。
 
 | GitHub 環境変数 | 設定する値 |
