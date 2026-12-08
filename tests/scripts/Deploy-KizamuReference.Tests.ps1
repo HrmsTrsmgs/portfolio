@@ -73,16 +73,16 @@ function Write-ReferenceArchive([string] $Path, [System.Collections.IDictionary]
 
 function Invoke-ReferenceTestAz {
     $global:LASTEXITCODE = 0
-    if ($args[0] -cne 'resource' -or (Get-ReferenceCliOption $args '--ids') -cne $documentationSiteId) {
-        throw '指定した Static Web App を Azure CLI で参照することを期待しました。'
-    }
-    if ($args[1] -ceq 'show' -and (Get-ReferenceCliOption $args '--query')) {
-        @{ type = 'Microsoft.Web/staticSites'; hostname = $fixture.Hostname } | ConvertTo-Json -Compress
+    if ($args[0] -ceq 'resource' -and $args[1] -ceq 'show' -and
+        (Get-ReferenceCliOption $args '--ids') -ceq $documentationSiteId -and
+        (Get-ReferenceCliOption $args '--query')) {
+        @{ id = $documentationSiteId; type = 'Microsoft.Web/staticSites'; hostname = $fixture.Hostname } | ConvertTo-Json -Compress
         return
     }
-    if ($args[1] -ceq 'invoke-action' -and
-        (Get-ReferenceCliOption $args '--action') -ceq 'listSecrets' -and
-        (Get-ReferenceCliOption $args '--api-version') -ceq '2024-11-01' -and
+    $listSecretsUri = "https://management.azure.com$documentationSiteId/listSecrets?api-version=2024-11-01"
+    if ($args[0] -ceq 'rest' -and
+        (Get-ReferenceCliOption $args '--method') -ceq 'post' -and
+        (Get-ReferenceCliOption $args '--url') -ceq $listSecretsUri -and
         (Get-ReferenceCliOption $args '--query') -ceq 'properties.apiKey' -and
         (Get-ReferenceCliOption $args '-o') -ceq 'tsv') {
         $fixture.DeploymentToken

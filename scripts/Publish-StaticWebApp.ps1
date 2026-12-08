@@ -25,19 +25,23 @@ function Publish-StaticWebAppContent {
     $contentPath = (Resolve-Path -LiteralPath $ContentDirectory).Path
     $resourceJson = Invoke-AzureChecked -Arguments @(
         'resource', 'show', '--ids', $SiteId,
-        '--query', '{type:type,hostname:properties.defaultHostname}', '-o', 'json'
+        '--query', '{id:id,type:type,hostname:properties.defaultHostname}', '-o', 'json'
     )
     $resource = $resourceJson | ConvertFrom-Json -AsHashtable -NoEnumerate
     if ($resource -isnot [System.Collections.IDictionary] -or
         $resource['type'] -ine 'Microsoft.Web/staticSites' -or
+        $resource['id'] -isnot [string] -or
+        $resource['id'] -ine $SiteId -or
+        $resource['id'] -inotmatch '\A/subscriptions/[^/?#]+/resourceGroups/[^/?#]+/providers/Microsoft\.Web/staticSites/[^/?#]+\z' -or
         $resource['hostname'] -isnot [string] -or
         [uri]::CheckHostName($resource['hostname']) -ne [UriHostNameType]::Dns) {
         throw '指定したリソースが Static Web App ではないか、ホスト名がありません。'
     }
 
+    $listSecretsUri = "https://management.azure.com$($resource['id'])/listSecrets?api-version=2024-11-01"
     $tokenOutput = Invoke-AzureChecked -Arguments @(
-        'resource', 'invoke-action', '--ids', $SiteId, '--action', 'listSecrets',
-        '--api-version', '2024-11-01', '--query', 'properties.apiKey', '-o', 'tsv'
+        'rest', '--method', 'post', '--url', $listSecretsUri,
+        '--query', 'properties.apiKey', '-o', 'tsv'
     )
     $tokens = @($tokenOutput | Where-Object { -not [string]::IsNullOrWhiteSpace([string]$_) })
     if ($tokens.Count -ne 1) {

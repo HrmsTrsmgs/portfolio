@@ -39,18 +39,29 @@ function ArrangeForTest-WaitsForPublishedPortfolioVersion([string] $Root) {
 
 function Invoke-PortfolioTestAz {
     $global:LASTEXITCODE = 0
-    if ($args[0] -cne 'resource' -or (Get-PortfolioTestOption $args '--ids') -cne $portfolioFixture.SiteId) {
-        throw '指定した Static Web App を Azure CLI で参照することを期待しました。'
-    }
-    if ($args[1] -ceq 'show') {
-        @{ type = 'Microsoft.Web/staticSites'; hostname = $portfolioFixture.Hostname } | ConvertTo-Json -Compress
+    if ($args[0] -ceq 'resource' -and $args[1] -ceq 'show') {
+        if ((Get-PortfolioTestOption $args '--ids') -cne $portfolioFixture.SiteId) {
+            throw '指定した Static Web App を Azure CLI で参照することを期待しました。'
+        }
+        @{
+            id = $portfolioFixture.SiteId
+            type = 'Microsoft.Web/staticSites'
+            hostname = $portfolioFixture.Hostname
+        } | ConvertTo-Json -Compress
         return
     }
-    if ($args[1] -ceq 'invoke-action' -and (Get-PortfolioTestOption $args '--action') -ceq 'listSecrets') {
+    if ($args[0] -ceq 'resource' -and $args[1] -ceq 'invoke-action') {
+        throw 'デプロイトークン取得に旧コマンド az resource invoke-action が呼び出されました。'
+    }
+    if ($args[0] -ceq 'rest' -and
+        (Get-PortfolioTestOption $args '--method') -ceq 'post' -and
+        (Get-PortfolioTestOption $args '--url') -ceq "https://management.azure.com$($portfolioFixture.SiteId)/listSecrets?api-version=2024-11-01" -and
+        (Get-PortfolioTestOption $args '--query') -ceq 'properties.apiKey' -and
+        (Get-PortfolioTestOption $args '-o') -ceq 'tsv') {
         $portfolioFixture.DeploymentToken
         return
     }
-    throw 'Static Web App の参照とデプロイトークンの取得を期待しました。'
+    throw 'Static Web Apps の List Secrets REST API からデプロイトークンを取得することを期待しました。'
 }
 
 function Invoke-PortfolioTestNpm {
