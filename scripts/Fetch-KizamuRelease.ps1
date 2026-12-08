@@ -8,7 +8,8 @@ param(
     [string] $Commit,
     [Parameter(Mandatory)]
     [string] $OutputDirectory,
-    [string] $DocumentationSiteId
+    [string] $DocumentationSiteId,
+    [switch] $PassThru
 )
 
 $ErrorActionPreference = 'Stop'
@@ -119,4 +120,8 @@ try {
         }
         Remove-Item -LiteralPath $directory.FullName -Recurse -Force
     }
+}
+
+if ($PassThru) {
+    Write-Output $digest
 }
