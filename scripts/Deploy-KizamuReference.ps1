@@ -8,15 +8,7 @@ param(
 
 $ErrorActionPreference = 'Stop'
 
-function Invoke-AzureChecked {
-    param([Parameter(Mandatory)][string[]] $Arguments)
-
-    $output = & az @Arguments 2>$null
-    if ($LASTEXITCODE -ne 0) {
-        throw "az $($Arguments[0]) が終了コード $LASTEXITCODE で失敗しました。"
-    }
-    $output
-}
+. (Join-Path $PSScriptRoot 'Publish-StaticWebApp.ps1')
 
 $releasePath = [IO.Path]::GetFullPath($ReleaseDirectory, (Get-Location).ProviderPath)
 $manifestPath = Join-Path $releasePath 'release.json'
@@ -34,8 +26,6 @@ if ($manifest -isnot [System.Collections.IDictionary]) {
 $expectedPages = 'index.html', 'openapi/index.html', 'dotnet/index.html', 'typescript/index.html'
 $tempRoot = [IO.Path]::TrimEndingDirectorySeparator((Get-Item -LiteralPath ([IO.Path]::GetTempPath())).FullName)
 $stagePath = $null
-$previousToken = $env:SWA_CLI_DEPLOYMENT_TOKEN
-$tokenChanged = $false
 try {
     do {
         $stagePath = Join-Path $tempRoot ".deploy-kizamu-reference-$([guid]::NewGuid().ToString('N'))"
@@ -50,39 +40,8 @@ try {
     }
     Set-Content -LiteralPath (Join-Path $stagePath 'release-id.txt') -Value $Digest -Encoding utf8
 
-    $resourceJson = Invoke-AzureChecked -Arguments @(
-        'resource', 'show', '--ids', $DocumentationSiteId,
-        '--query', '{type:type,hostname:properties.defaultHostname}', '-o', 'json'
-    )
-    $resource = $resourceJson | ConvertFrom-Json -AsHashtable -NoEnumerate
-    if ($resource -isnot [System.Collections.IDictionary] -or
-        $resource['type'] -ine 'Microsoft.Web/staticSites' -or
-        $resource['hostname'] -isnot [string] -or
-        [uri]::CheckHostName($resource['hostname']) -ne [UriHostNameType]::Dns) {
-        throw '指定したリソースが Static Web App ではないか、ホスト名がありません。'
-    }
-
-    $repository = (Resolve-Path -LiteralPath (Join-Path $PSScriptRoot '..')).Path
-    $tokenOutput = Invoke-AzureChecked -Arguments @(
-        'resource', 'invoke-action', '--ids', $DocumentationSiteId, '--action', 'listSecrets',
-        '--api-version', '2024-11-01', '--query', 'properties.apiKey', '-o', 'tsv'
-    )
-    $tokens = @($tokenOutput | Where-Object { -not [string]::IsNullOrWhiteSpace([string]$_) })
-    if ($tokens.Count -ne 1) {
-        throw 'デプロイトークンを1件取得できませんでした。'
-    }
-
-    $env:SWA_CLI_DEPLOYMENT_TOKEN = [string]$tokens[0]
-    $tokenChanged = $true
-    $npmArguments = @('--prefix', $repository, 'run', '--silent', 'deploy:reference', '--', $stagePath, '--env', 'production')
-    $null = & npm @npmArguments 2>$null
-    if ($LASTEXITCODE -ne 0) {
-        throw "npm run deploy:reference が終了コード $LASTEXITCODE で失敗しました。"
-    }
+    $baseUri = Publish-StaticWebAppContent -SiteId $DocumentationSiteId -ContentDirectory $stagePath
 } finally {
-    if ($tokenChanged) {
-        $env:SWA_CLI_DEPLOYMENT_TOKEN = $previousToken
-    }
     if ($stagePath -and (Test-Path -LiteralPath $stagePath)) {
         $directory = Get-Item -LiteralPath $stagePath -Force
         if ($directory.FullName -cne $stagePath -or
@@ -95,7 +54,6 @@ try {
     }
 }
 
-$baseUri = [uri]"https://$($resource['hostname'])"
 $markerUri = [uri]::new($baseUri, '/release-id.txt')
 $published = $false
 for ($attempt = 1; $attempt -le 6; $attempt++) {

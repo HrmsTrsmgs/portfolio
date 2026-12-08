@@ -94,15 +94,15 @@ function Invoke-ReferenceTestAz {
 function Invoke-ReferenceTestNpm {
     $global:LASTEXITCODE = 0
     if ($args[0] -cne '--prefix' -or $args[1] -cne $fixture.Repository -or
-        ($args[2..5] -join ' ') -cne 'run --silent deploy:reference --' -or
+        ($args[2..6] -join ' ') -cne 'exec --no-yes -- swa deploy' -or
         (Get-ReferenceCliOption $args '--env') -cne 'production') {
-        throw 'リポジトリの deploy:reference を production に対して実行することを期待しました。'
+        throw 'リポジトリの SWA CLI で production に配備することを期待しました。'
     }
     if ($env:SWA_CLI_DEPLOYMENT_TOKEN -cne $fixture.DeploymentToken -or $fixture.DeploymentToken -cin $args) {
         throw 'デプロイトークンは SWA_CLI_DEPLOYMENT_TOKEN で渡すことを期待しました。'
     }
 
-    $stage = $args[6]
+    $stage = $args[7]
     foreach ($page in $fixture.Pages.GetEnumerator()) {
         if ((Get-Content -LiteralPath (Join-Path $stage $page.Key) -Raw) -cne $page.Value) {
             throw "配備する $($page.Key) の内容がリリースの内容と異なります。"
