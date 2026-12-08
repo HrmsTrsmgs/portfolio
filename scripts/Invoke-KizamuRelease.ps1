@@ -1,5 +1,5 @@
 #Requires -Version 7.0
-[CmdletBinding()]
+[CmdletBinding(DefaultParameterSetName = 'CustomDeployment')]
 param(
     [Parameter(Mandatory)]
     [string] $RegistryName,
@@ -9,15 +9,21 @@ param(
     [string] $DocumentationSiteId,
     [Parameter(Mandatory)]
     [string] $OutputDirectory,
-    [Parameter(Mandatory)]
-    [string] $DeploymentScript
+    [Parameter(Mandatory, ParameterSetName = 'CustomDeployment')]
+    [string] $DeploymentScript,
+    [Parameter(Mandatory, ParameterSetName = 'AzureDeployment')]
+    [string] $ResourceGroup,
+    [Parameter(Mandatory, ParameterSetName = 'AzureDeployment')]
+    [System.Collections.IDictionary] $AppNames
 )
 
 $ErrorActionPreference = 'Stop'
 
-$deploymentScriptPath = (Resolve-Path -LiteralPath $DeploymentScript -ErrorAction Stop).Path
-if ([IO.Path]::GetExtension($deploymentScriptPath) -cne '.ps1' -or -not (Test-Path -LiteralPath $deploymentScriptPath -PathType Leaf)) {
-    throw "PowerShell スクリプトの実ファイルを指定してください: $DeploymentScript"
+if ($PSCmdlet.ParameterSetName -ceq 'CustomDeployment') {
+    $deploymentScriptPath = (Resolve-Path -LiteralPath $DeploymentScript -ErrorAction Stop).Path
+    if ([IO.Path]::GetExtension($deploymentScriptPath) -cne '.ps1' -or -not (Test-Path -LiteralPath $deploymentScriptPath -PathType Leaf)) {
+        throw "PowerShell スクリプトの実ファイルを指定してください: $DeploymentScript"
+    }
 }
 
 if ([string]::IsNullOrWhiteSpace($Commit)) {
@@ -41,8 +47,20 @@ if ($fetchedDigests.Count -ne 1 -or [string]$fetchedDigests[0] -cnotmatch '\Asha
 $digest = [string]$fetchedDigests[0]
 
 & (Join-Path $PSScriptRoot 'Clear-PublishedKizamuRelease.ps1') -DocumentationSiteId $DocumentationSiteId
-& $deploymentScriptPath -ReleaseDirectory $OutputDirectory -Digest $digest
-if ($LASTEXITCODE -ne 0) {
-    throw "リリースの配置と検証が終了コード $LASTEXITCODE で失敗しました。"
+if ($PSCmdlet.ParameterSetName -ceq 'CustomDeployment') {
+    & $deploymentScriptPath -ReleaseDirectory $OutputDirectory -Digest $digest
+    if ($LASTEXITCODE -ne 0) {
+        throw "リリースの配置と検証が終了コード $LASTEXITCODE で失敗しました。"
+    }
+} else {
+    $containerAppsArguments = @{
+        ReleaseDirectory = $OutputDirectory
+        RegistryName = $RegistryName
+        ResourceGroup = $ResourceGroup
+        AppNames = $AppNames
+    }
+    & (Join-Path $PSScriptRoot 'Deploy-KizamuContainerApps.ps1') @containerAppsArguments
+    & (Join-Path $PSScriptRoot 'Test-KizamuContainerApps.ps1') @containerAppsArguments
+    & (Join-Path $PSScriptRoot 'Deploy-KizamuReference.ps1') -ReleaseDirectory $OutputDirectory -DocumentationSiteId $DocumentationSiteId -Digest $digest
 }
 & (Join-Path $PSScriptRoot 'Set-PublishedKizamuRelease.ps1') -DocumentationSiteId $DocumentationSiteId -Digest $digest
