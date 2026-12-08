@@ -1,0 +1,62 @@
+name: Release Kizamu
+
+on:
+  schedule:
+    - cron: '17 18 * * *'
+  workflow_dispatch:
+    inputs:
+      commit:
+        description: 'Kizamu のコミット SHA（空欄なら最新の公開成果物）'
+        required: false
+        type: string
+
+concurrency:
+  group: kizamu-azure-release
+  cancel-in-progress: false
+
+permissions: {}
+
+jobs:
+  release:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    environment: azure-demo
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: '24.18.0'
+          cache: npm
+      - name: Install the Static Web Apps CLI
+        run: npm ci --include=dev
+      - uses: Azure/login@a641126d1b8aa4d1fa005f4f92df94a3a4c4c906 # v3.1.0
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+      - name: Deploy and verify the release
+        shell: pwsh
+        env:
+          KIZAMU_RELEASE_COMMIT: ${{ inputs.commit }}
+          KIZAMU_REGISTRY_NAME: ${{ vars.KIZAMU_REGISTRY_NAME }}
+          KIZAMU_DOCUMENTATION_SITE_ID: ${{ vars.KIZAMU_DOCUMENTATION_SITE_ID }}
+          KIZAMU_RESOURCE_GROUP: ${{ vars.KIZAMU_RESOURCE_GROUP }}
+          KIZAMU_CONTAINER_APP_NAMES: ${{ vars.KIZAMU_CONTAINER_APP_NAMES }}
+        run: |
+          $release = @{
+              RegistryName = $env:KIZAMU_REGISTRY_NAME
+              DocumentationSiteId = $env:KIZAMU_DOCUMENTATION_SITE_ID
+              ResourceGroup = $env:KIZAMU_RESOURCE_GROUP
+              AppNames = $env:KIZAMU_CONTAINER_APP_NAMES | ConvertFrom-Json -AsHashtable -NoEnumerate
+              OutputDirectory = Join-Path $env:RUNNER_TEMP "kizamu-release-$([guid]::NewGuid().ToString('N'))"
+          }
+          if ($env:KIZAMU_RELEASE_COMMIT) {
+              $release.Commit = $env:KIZAMU_RELEASE_COMMIT.ToLowerInvariant()
+          }
+          ./scripts/Invoke-KizamuRelease.ps1 @release
