@@ -37,14 +37,7 @@ function Assert-ReleaseManifest {
         throw 'リリース情報の commit が指定値と一致しません。'
     }
 
-    $expectedHash = $manifest['referenceSha256']
-    if ($expectedHash -isnot [string] -or $expectedHash -cnotmatch '\A[0-9a-f]{64}\z') {
-        throw 'リリース情報の referenceSha256 が不正です。'
-    }
-    $actualHash = (Get-FileHash -LiteralPath $ReferencePath -Algorithm SHA256).Hash.ToLowerInvariant()
-    if ($actualHash -cne $expectedHash) {
-        throw '仕様書 ZIP の SHA-256 がリリース情報と一致しません。'
-    }
+    & (Join-Path $PSScriptRoot 'Assert-KizamuReferenceArchive.ps1') -Manifest $manifest -ReferencePath $ReferencePath
 
     $null = & (Join-Path $PSScriptRoot 'Get-KizamuReleaseImages.ps1') -Manifest $manifest
 }
