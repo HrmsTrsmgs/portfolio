@@ -7,7 +7,8 @@ param(
     [ValidatePattern('\A[0-9a-fA-F]{40}\z')]
     [string] $Commit,
     [Parameter(Mandatory)]
-    [string] $OutputDirectory
+    [string] $OutputDirectory,
+    [string] $DocumentationSiteId
 )
 
 $ErrorActionPreference = 'Stop'
@@ -23,6 +24,40 @@ function Invoke-CheckedCommand {
         throw "$Command $($Arguments[0]) が終了コード $LASTEXITCODE で失敗しました。"
     }
     $output
+}
+
+$loginServerValues = @(Invoke-CheckedCommand -Command 'az' -Arguments @(
+    'acr', 'show', '--name', $RegistryName, '--query', 'loginServer', '-o', 'tsv', '--only-show-errors'
+))
+$digestValues = @(Invoke-CheckedCommand -Command 'az' -Arguments @(
+    'acr', 'repository', 'show', '--name', $RegistryName, '--image', "kizamu-release:$Commit", '--query', 'digest', '-o', 'tsv', '--only-show-errors'
+))
+if ($loginServerValues.Count -ne 1 -or $digestValues.Count -ne 1) {
+    throw 'Azure Container Registry から単一のイメージ参照を取得できませんでした。'
+}
+
+$loginServer = [string]$loginServerValues[0]
+$digest = [string]$digestValues[0]
+$hostPattern = '\A(?=.{1,253}\z)[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?(?:\.[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?)*\z'
+$digestPattern = '\Asha256:[0-9a-f]{64}\z'
+if ($loginServer -cnotmatch $hostPattern -or $digest -cnotmatch $digestPattern) {
+    throw 'Azure Container Registry から有効なイメージ参照を取得できませんでした。'
+}
+
+if (-not [string]::IsNullOrWhiteSpace($DocumentationSiteId)) {
+    $publishedDigestValues = @(Invoke-CheckedCommand -Command 'az' -Arguments @(
+        'resource', 'show', '--ids', $DocumentationSiteId, '--query', 'tags.kizamuReleaseDigest', '-o', 'tsv', '--only-show-errors'
+    ))
+    if ($publishedDigestValues.Count -gt 1) {
+        throw '仕様書サイトから単一の公開リリースダイジェストを取得できませんでした。'
+    }
+    $publishedDigest = $publishedDigestValues -join ''
+    if (-not [string]::IsNullOrEmpty($publishedDigest) -and $publishedDigest -cnotmatch $digestPattern) {
+        throw '仕様書サイトから有効な公開リリースダイジェストを取得できませんでした。'
+    }
+    if ($publishedDigest -ceq $digest) {
+        return
+    }
 }
 
 $tempRoot = [IO.Path]::GetFullPath([IO.Path]::GetTempPath())
@@ -42,22 +77,6 @@ try {
         }
     }
 
-    $loginServerValues = @(Invoke-CheckedCommand -Command 'az' -Arguments @(
-        'acr', 'show', '--name', $RegistryName, '--query', 'loginServer', '-o', 'tsv', '--only-show-errors'
-    ))
-    $digestValues = @(Invoke-CheckedCommand -Command 'az' -Arguments @(
-        'acr', 'repository', 'show', '--name', $RegistryName, '--image', "kizamu-release:$Commit", '--query', 'digest', '-o', 'tsv', '--only-show-errors'
-    ))
-    if ($loginServerValues.Count -ne 1 -or $digestValues.Count -ne 1) {
-        throw 'Azure Container Registry から単一のイメージ参照を取得できませんでした。'
-    }
-
-    $loginServer = [string]$loginServerValues[0]
-    $digest = [string]$digestValues[0]
-    $hostPattern = '\A(?=.{1,253}\z)[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?(?:\.[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?)*\z'
-    if ($loginServer -cnotmatch $hostPattern -or $digest -cnotmatch '\Asha256:[0-9a-f]{64}\z') {
-        throw 'Azure Container Registry から有効なイメージ参照を取得できませんでした。'
-    }
 
     $config = [ordered]@{
         auths = [ordered]@{
