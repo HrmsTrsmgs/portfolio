@@ -11,13 +11,14 @@
   <a class="skip-link" href="#main">本文へ進む</a>
   <header class="site-header wrap">
     <a class="brand" href="./" aria-label="Portfolio ホーム"><span class="brand-mark" aria-hidden="true"></span>Portfolio</a>
-    <nav aria-label="ページ内ナビゲーション"><a href="#kizamu">作品を試す</a><a href="#reference">仕様と設計</a></nav>
+    <nav aria-label="ページ内ナビゲーション"><a href="#kizamu">作品を試す</a><a href="#spreadsheet-as-data">ライブラリ</a><a href="#reference">仕様と設計</a></nav>
   </header>
   <main id="main">
     <section class="hero wrap" aria-labelledby="hero-title">
       <p class="eyebrow">APPLICATIONS &amp; DEVELOPER TOOLS</p>
       <h1 id="hero-title">作品を動かす。<br><span>その仕組みを読む。</span></h1>
-      <p class="hero-description">ブラウザーで試せるアプリケーションと、実装を支えるAPIやクラスのリファレンスを紹介します。</p>
+      <p class="hero-description">ブラウザーで試せるアプリケーションと、実装を支えるAPIやクラスのリファレンスを紹介します。コードやクラス設計を見ると、機能ごとの責務をどう分け、部品同士をどうつないでいるかが分かります。</p>
+      <p class="hero-description">AIで開発を速めながら、導入前と同じ水準の設計品質を保つことを実現しています。たとえば、機能が増えても、次の改善や動作確認にかかる手間が膨らみにくい設計です。この両立を支える「AIハーネス」も、ポートフォリオの柱です。</p>
       <a class="primary-link" href="#kizamu">公開中のアプリを見る</a>
     </section>
     <section class="project wrap" id="kizamu" aria-labelledby="kizamu-title">
@@ -40,6 +41,32 @@
           </tbody>
         </table></div>
         <div class="demo-note"><strong>デモのご利用について</strong><p>初回の表示には時間がかかる場合があります。記録はメモリに保存され、APIの再起動や停止で消えるため、保存が必要な作業には使用しないでください。</p></div>
+      </div>
+    </section>
+    <section class="project wrap" id="spreadsheet-as-data" aria-labelledby="spreadsheet-title">
+      <div class="project-intro">
+        <p class="eyebrow">DEVELOPER TOOL · VERSION 0.5.2</p>
+        <h2 id="spreadsheet-title" class="library-title">SpreadsheetAsData<span class="project-accent">.</span></h2>
+        <p class="project-summary">Excelの表を、<br>C#の型で扱う。</p>
+        <p>Excelをインストールせずに、.xlsx ファイルをC#から読み書きできるライブラリです。見本のブックのファイル名・テーブル名・列名から、Book型とプロパティをビルド時に生成します。</p>
+        <ul class="features"><li>生成された型とプロパティで表のデータにアクセス</li><li>.NET 11 対応、コード生成には MSBuild 18.12 以降が必要</li></ul>
+        <ul class="library-links">
+          <li><a href="https://www.nuget.org/packages/Marimo.SpreadsheetAsData/0.5.2">NuGet パッケージ</a></li>
+          <li><a href="https://github.com/HrmsTrsmgs/SpreadsheetAsData/raw/refs/heads/main/docs/assets/visual-studio-code-generation-demo.mp4">コード生成のデモ動画をダウンロード</a></li>
+          <li><a href="https://github.com/HrmsTrsmgs/SpreadsheetAsData/tree/v0.5.2/.agents/skills/spreadsheet-as-data">Codex用 Skill</a></li>
+          <li><a href="https://github.com/HrmsTrsmgs/SpreadsheetAsData/blob/v0.5.2/README.md">README と使い方</a></li>
+        </ul>
+      </div>
+      <div class="combinations code-example" aria-labelledby="spreadsheet-example-title">
+        <h3 id="spreadsheet-example-title">生成された型を使う</h3>
+        <p>見本の <code>sales_report.xlsx</code> のビルドアクションを <code>SpreadsheetAsData</code> に設定すると、次のように表を扱えます。</p>
+        <pre><code>using SpreadsheetTutorial;
+
+using var book = new SalesReportBook();
+foreach (var sale in book.SalesDetail)
+{
+    Console.WriteLine($"{sale.ProductName}: {sale.Quantity} x {sale.UnitPrice}");
+}</code></pre>
       </div>
     </section>
     <section class="reference wrap" id="reference" aria-labelledby="reference-title">

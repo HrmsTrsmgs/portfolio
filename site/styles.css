@@ -140,6 +140,10 @@ h1 span {
   border-top:1px solid var(--line);
 }
 
+.project > * {
+  min-width:0;
+}
+
 h2 {
   font-size:2.1rem;
   line-height:1.35;
@@ -254,6 +258,24 @@ td a {
 .demo-note p {
   margin:.35rem 0 0;
   color:#4e456f;
+}
+
+.project-intro .library-title {
+  font-size:clamp(2rem,3.5vw,2.8rem);
+  overflow-wrap:anywhere;
+}
+
+.library-links {
+  padding-left:1.2rem;
+}
+
+.code-example pre {
+  overflow-x:auto;
+  padding:1rem;
+  background:var(--paper);
+  border-radius:8px;
+  font-size:.85rem;
+  line-height:1.6;
 }
 
 .reference {
