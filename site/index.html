@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="description" content="実際に試せるアプリケーションと、そのAPI・設計を紹介するポートフォリオ。">
-  <title>Portfolio — 作品と、その仕組み</title>
+  <title>ポートフォリオ</title>
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -15,19 +15,28 @@
   </header>
   <main id="main">
     <section class="hero wrap" aria-labelledby="hero-title">
-      <p class="eyebrow">APPLICATIONS &amp; DEVELOPER TOOLS</p>
-      <h1 id="hero-title">作品を動かす。<br><span>その仕組みを読む。</span></h1>
-      <p class="hero-description">ブラウザーで試せるアプリケーションと、実装を支えるAPIやクラスのリファレンスを紹介します。コードやクラス設計を見ると、機能ごとの責務をどう分け、部品同士をどうつないでいるかが分かります。</p>
-      <p class="hero-description">AIで開発を速めながら、導入前と同じ水準の設計品質を保つことを実現しています。たとえば、機能が増えても、次の改善や動作確認にかかる手間が膨らみにくい設計です。この両立を支える「AIハーネス」も、ポートフォリオの柱です。</p>
-      <a class="primary-link" href="#kizamu">公開中のアプリを見る</a>
+      <p class="eyebrow">PROFILE</p>
+      <h1 id="hero-title">自己紹介</h1>
+      <p class="hero-description">AIによる開発の高速化を取り入れながら、従来の開発で目指されてきた高品質な設計との両立を実現しています。機能が増えても、次の改善や動作確認にかかる手間が膨らみにくい設計です。そのために、AI向けの設計ルール・作業指示・テスト手順をまとめた仕組み（AIハーネス）を作り、各プロジェクトで使っています。</p>
+      <p class="hero-description">C#・.NETを得意とし、業務アプリケーションの設計・実装・テスト、既存システムの改善、TDDやリファクタリングに取り組んでいます。</p>
+
+
+      <p><strong>開発について：</strong>このサイトで紹介するソフトウェアや、Qiitaの記事を含む資料の作成には、AIを積極的に活用しています。ただし、いわゆる「バイブコーディング」や「ポン出し」ではありません。設計と品質に従来以上の責任を持って開発していることは、設計書やコード、コミット履歴をご覧いただければ分かると思います。</p>
+      <h2>AIに関する記事（Qiita）</h2>
+      <ul><li><strong><a href="https://qiita.com/HrmsTrsmgs/items/5d9b3cba472f38f71aae">AI駆動TDD ― 2026年10月版</a></strong></li><li><a href="https://qiita.com/HrmsTrsmgs/items/adcd5021a3ca05d0244e">生成AIは何を考えているか（2026年10月版）</a></li></ul>
+    </section>
+    <section class="reference wrap" aria-labelledby="works-title">
+      <h2 id="works-title">アプリケーションとライブラリ</h2>
+      <p>公開中のアプリケーション、ライブラリとその仕様書を紹介します。</p>
     </section>
     <section class="project wrap" id="kizamu" aria-labelledby="kizamu-title">
       <div class="project-intro">
         <p class="eyebrow">TIME TRACKING</p>
         <h2 id="kizamu-title">Kizamu<span class="project-accent">.</span></h2>
-        <p class="project-summary">作業を始めて、終える。<br>その間の時間を記録する。</p>
+        <p class="project-summary">作業時間を記録するWebアプリ</p>
         <p>Googleアカウントでログインし、作業時間を記録できるWebアプリです。フロントエンドとバックエンドを異なる技術で実装し、共通のHTTP APIで接続しています。</p>
         <ul class="features"><li>時間の記録を開始・終了</li><li>自分の記録を一覧で確認</li><li>4つの技術の組み合わせを実際に試す</li></ul>
+        <p><a href="https://github.com/HrmsTrsmgs/kizamu">GitHubリポジトリ</a></p>
       </div>
       <div class="combinations" aria-labelledby="combinations-title">
         <h3 id="combinations-title">組み合わせを選んで試す</h3>
@@ -40,20 +49,20 @@
             <tr><th scope="row">Blazor<br><span class="subtle">WebAssembly</span></th><td><a href="https://kizamu-demo-web.jollybush-ccde0076.japaneast.azurecontainerapps.io/" aria-label="BlazorとASP.NET CoreのKizamuを開く">アプリを開く</a></td><td><a href="https://kizamu-blazor-node.jollybush-ccde0076.japaneast.azurecontainerapps.io/" aria-label="BlazorとNode.jsのKizamuを開く">アプリを開く</a></td></tr>
           </tbody>
         </table></div>
-        <div class="demo-note"><strong>デモのご利用について</strong><p>初回の表示には時間がかかる場合があります。記録はメモリに保存され、APIの再起動や停止で消えるため、保存が必要な作業には使用しないでください。</p></div>
+        <div class="demo-note"><strong>デモのご利用について</strong><p>初回の表示には時間がかかる場合があります。記録は予告なく頻繁に削除されます。記録の保存が必要な作業には使用しないでください。</p></div>
       </div>
     </section>
     <section class="project wrap" id="spreadsheet-as-data" aria-labelledby="spreadsheet-title">
       <div class="project-intro">
         <p class="eyebrow">DEVELOPER TOOL · VERSION 0.5.2</p>
         <h2 id="spreadsheet-title" class="library-title">SpreadsheetAsData<span class="project-accent">.</span></h2>
-        <p class="project-summary">Excelの表を、<br>C#の型で扱う。</p>
-        <p>Excelをインストールせずに、.xlsx ファイルをC#から読み書きできるライブラリです。見本のブックのファイル名・テーブル名・列名から、Book型とプロパティをビルド時に生成します。</p>
+        <p>Excelファイルをデータの入出力に使うためのC#ライブラリです。Excelをインストールせずに .xlsx ファイルを読み書きできます。見本のブックのファイル名・テーブル名・列名から、Book型とプロパティをビルド時に生成します。</p>
         <ul class="features"><li>生成された型とプロパティで表のデータにアクセス</li><li>.NET 11 対応、コード生成には MSBuild 18.12 以降が必要</li></ul>
         <ul class="library-links">
           <li><a href="https://www.nuget.org/packages/Marimo.SpreadsheetAsData/0.5.2">NuGet パッケージ</a></li>
           <li><a href="https://github.com/HrmsTrsmgs/SpreadsheetAsData/raw/refs/heads/main/docs/assets/visual-studio-code-generation-demo.mp4">コード生成のデモ動画をダウンロード</a></li>
           <li><a href="https://github.com/HrmsTrsmgs/SpreadsheetAsData/tree/v0.5.2/.agents/skills/spreadsheet-as-data">Codex用 Skill</a></li>
+          <li><a href="https://github.com/HrmsTrsmgs/SpreadsheetAsData">GitHubリポジトリ</a></li>
           <li><a href="https://github.com/HrmsTrsmgs/SpreadsheetAsData/blob/v0.5.2/README.md">README と使い方</a></li>
         </ul>
       </div>
@@ -67,6 +76,32 @@ foreach (var sale in book.SalesDetail)
 {
     Console.WriteLine($"{sale.ProductName}: {sale.Quantity} x {sale.UnitPrice}");
 }</code></pre>
+      </div>
+    </section>
+    <section class="project wrap" id="document-as-data" aria-labelledby="document-title">
+      <div class="project-intro"><p class="eyebrow">DEVELOPER TOOL</p><h2 id="document-title" class="library-title">DocumentAsData<span class="project-accent">.</span></h2><p>Word文書（DOCX）をデータの入出力に使うためのC#ライブラリです。文書内の名前付き項目を読み書きできます。文書から型を生成し、入力値の読み取りや帳票の作成に使えます。</p><p><a href="https://github.com/HrmsTrsmgs/document-as-data">GitHubリポジトリ</a> · <a href="https://www.nuget.org/packages/Marimo.DocumentAsData/0.4.0">NuGet 0.4.0</a></p></div>
+      <div class="combinations code-example"><h3>生成された型を使う</h3><pre><code>using var document = TemplateDocument.Open("template.docx");
+Console.WriteLine(document.CustomerName);
+document.CustomerName = "株式会社サンプル";
+document.SaveAs("output.docx");</code></pre></div>
+    </section>
+    <section class="project wrap" id="kotowari" aria-labelledby="kotowari-title">
+      <div class="project-intro"><p class="eyebrow">DEVELOPER TOOL</p><h2 id="kotowari-title">Kotowari<span class="project-accent">.</span></h2><p>C#のパーサーコンビネーターライブラリです。文字や単語を読む小さな規則を組み合わせて、テキストの解析器を作れます。開発途中です。</p><p><a href="https://github.com/HrmsTrsmgs/Kotowari">GitHubリポジトリ</a></p></div>
+      <div class="combinations">
+        <h3>JSON解析の性能比較</h3>
+        <p>同種のパーサーコンビネーターライブラリを使い、同じ約4 MBのJSONを解析した2026年10月の測定です。全入力の消費と解析結果の一致を確認しています。</p>
+        <div class="table-scroll"><table>
+          <caption>解析時間とメモリ割り当て（1回あたり）</caption>
+          <thead><tr><th scope="col">ライブラリ</th><th scope="col">平均時間</th><th scope="col">割り当て</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Kotowari（8562efc）</th><td>176.87 ms</td><td>57.54 MiB</td></tr>
+            <tr><th scope="row">Pidgin 3.5.1</th><td>39.78 ms</td><td>13.81 MiB</td></tr>
+            <tr><th scope="row">Sprache 2.3.1</th><td>588.20 ms</td><td>2,069.35 MiB</td></tr>
+            <tr><th scope="row">Superpower 3.2.1</th><td>203.33 ms</td><td>173.89 MiB</td></tr>
+          </tbody>
+        </table></div>
+        <p>当時の版・入力・環境での結果です。Kotowariは起動間のばらつきが大きく、Superpowerとの差は確定できません。</p>
+        <p><a href="https://github.com/HrmsTrsmgs/Kotowari/blob/master/Kotowari.Benchmarks/Results/2026-10-05-json-combinators.md">測定条件と結果</a></p>
       </div>
     </section>
     <section class="reference wrap" id="reference" aria-labelledby="reference-title">
@@ -86,6 +121,6 @@ foreach (var sale in book.SalesDetail)
       </ul>
     </section>
   </main>
-  <footer class="site-footer wrap"><span>Portfolio</span><span>Applications, APIs, and the ideas behind them.</span></footer>
+  <footer class="site-footer wrap"><span>Portfolio</span></footer>
 </body>
 </html>
