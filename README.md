@@ -21,8 +21,7 @@ npm run preview
 ## 構成
 
 - `site/`: 公開するHTML・CSS。
-- 各作品の仕様書: 各作品のリポジトリで生成し、このサイトから案内する方針です。
+- `portfolio` はポータル本体を公開し、作品紹介と各公開先へのリンクを管理します。
+- Kizamu のアプリ・API・仕様書は Kizamu 側の CI/CD で公開します。各ライブラリの仕様書はそれぞれのリポジトリで公開します。
 
-ポータルとKizamuの仕様書は、それぞれ別のAzure Static Web Apps（Freeプラン）に配置します。Azureへの自動配置は準備中です。
-
-公開する手順は [ポートフォリオ本体の Azure 公開](docs/portfolio-release.md) と [Kizamu の Azure リリース](docs/kizamu-release.md) を参照してください。
+公開手順は [ポートフォリオ本体の Azure 公開](docs/portfolio-release.md) を参照してください。
