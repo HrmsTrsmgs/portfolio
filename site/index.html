@@ -89,19 +89,29 @@ document.SaveAs("output.docx");</code></pre></div>
       <div class="project-intro"><p class="eyebrow">DEVELOPER TOOL</p><h2 id="kotowari-title">Kotowari<span class="project-accent">.</span></h2><p>C#のパーサーコンビネーターライブラリです。文字や単語を読む小さな規則を組み合わせて、テキストの解析器を作れます。開発途中です。</p><p><a href="https://github.com/HrmsTrsmgs/Kotowari">GitHubリポジトリ</a></p></div>
       <div class="combinations">
         <h3>JSON解析の性能比較</h3>
-        <p>同種のパーサーコンビネーターライブラリを使い、同じ約4 MBのJSONを解析した2026年10月の測定です。全入力の消費と解析結果の一致を確認しています。</p>
+        <p>Kotowariと同種のパーサーコンビネーターライブラリで、JSONの解析と構文木の生成にかかる時間とメモリ割り当てを比較しました。空白除去版では、文字列内の空白は残しています。測定前に、各解析器が入力を最後まで読み、同じ構文木を生成することを確認しています。</p>
         <div class="table-scroll"><table>
-          <caption>解析時間とメモリ割り当て（1回あたり）</caption>
-          <thead><tr><th scope="col">ライブラリ</th><th scope="col">平均時間</th><th scope="col">割り当て</th></tr></thead>
+          <caption>整形版（4.17 MB）</caption>
+          <thead><tr><th scope="col">ライブラリ</th><th scope="col">解析時間</th><th scope="col">メモリ割り当て</th></tr></thead>
           <tbody>
-            <tr><th scope="row">Kotowari（8562efc）</th><td>176.87 ms</td><td>57.54 MiB</td></tr>
-            <tr><th scope="row">Pidgin 3.5.1</th><td>39.78 ms</td><td>13.81 MiB</td></tr>
-            <tr><th scope="row">Sprache 2.3.1</th><td>588.20 ms</td><td>2,069.35 MiB</td></tr>
-            <tr><th scope="row">Superpower 3.2.1</th><td>203.33 ms</td><td>173.89 MiB</td></tr>
+            <tr><th scope="row">Kotowari（db675e8）</th><td>56.402 ms</td><td>27.79 MiB</td></tr>
+            <tr><th scope="row">Pidgin 3.5.1</th><td>95.960 ms</td><td>27.16 MiB</td></tr>
+            <tr><th scope="row">Superpower 3.2.1</th><td>224.553 ms</td><td>154.19 MiB</td></tr>
+            <tr><th scope="row">SpracheJson（aa8092a）</th><td>639.453 ms</td><td>2,523.71 MiB</td></tr>
           </tbody>
         </table></div>
-        <p>当時の版・入力・環境での結果です。Kotowariは起動間のばらつきが大きく、Superpowerとの差は確定できません。</p>
-        <p><a href="https://github.com/HrmsTrsmgs/Kotowari/blob/master/Kotowari.Benchmarks/Results/2026-10-05-json-combinators.md">測定条件と結果</a></p>
+        <div class="table-scroll"><table>
+          <caption>空白除去版（1.47 MB）</caption>
+          <thead><tr><th scope="col">ライブラリ</th><th scope="col">解析時間</th><th scope="col">メモリ割り当て</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Kotowari（db675e8）</th><td>47.264 ms</td><td>27.79 MiB</td></tr>
+            <tr><th scope="row">Pidgin 3.5.1</th><td>93.015 ms</td><td>27.16 MiB</td></tr>
+            <tr><th scope="row">Superpower 3.2.1</th><td>185.662 ms</td><td>154.19 MiB</td></tr>
+            <tr><th scope="row">SpracheJson（aa8092a）</th><td>531.861 ms</td><td>1,984.64 MiB</td></tr>
+          </tbody>
+        </table></div>
+        <p>2026年12月12日、Windows・.NET 11でBenchmarkDotNetを使用。各プロセスで解析1回あたりの平均時間とメモリ割り当て量を測定し、8プロセスの中央値を掲載しています。</p>
+        <p><a href="https://github.com/HrmsTrsmgs/Kotowari/blob/9e2a3b9f8e397eaa253e30610edffb26a35b0672/SpracheJson.Reference/README.md#comparing-parser-combinators">測定条件</a>・<a href="https://github.com/HrmsTrsmgs/Kotowari/actions/runs/48979703465">測定結果（GitHub Actions）</a></p>
       </div>
     </section>
     <section class="reference wrap" id="reference" aria-labelledby="reference-title">
